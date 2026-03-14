@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz 3D Educatif</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+font-family:Arial;
+background:black;
+color:white;
+}
+
+#menu, #game{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+z-index:10;
+}
+
+button{
+display:block;
+margin:10px auto;
+padding:12px 25px;
+font-size:18px;
+cursor:pointer;
+}
+
+#game{
+display:none;
+}
+
+#score{
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- MENU PRINCIPAL -->
+
+<div id="menu">
+
+<h1>🎮 Quiz 3D</h1>
+
+<p>Choisis un niveau</p>
+
+<button onclick="startGame('easy')">Débutant</button>
+<button onclick="startGame('medium')">Intermédiaire</button>
+<button onclick="startGame('hard')">Expert</button>
+
+</div>
+
+
+<!-- JEU -->
+
+<div id="game">
+
+<h2 id="levelTitle"></h2>
+
+<p id="question"></p>
+
+<div id="answers"></div>
+
+<p id="score">Score : 0</p>
+
+<button onclick="returnMenu()">Menu principal</button>
+
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+// -------------------
+// SCENE 3D
+// -------------------
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+document.body.appendChild(renderer.domElement);
+
+
+const geometry = new THREE.IcosahedronGeometry();
+
+const material = new THREE.MeshBasicMaterial({
+wireframe:true,
+color:0x00ffff
+});
+
+const mesh = new THREE.Mesh(geometry,material);
+
+scene.add(mesh);
+
+camera.position.z = 4;
+
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+mesh.rotation.x += 0.01;
+mesh.rotation.y += 0.01;
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+
+// -------------------
+// QUESTIONS PAR NIVEAU
+// -------------------
+
+const quiz = {
+
+easy:[
+
+{
+q:"Capitale de la France ?",
+a:["Paris","Rome","Madrid","Berlin"],
+c:0
+},
+
+{
+q:"Combien font 2 + 2 ?",
+a:["3","4","5","6"],
+c:1
+}
+
+],
+
+medium:[
+
+{
+q:"Combien de planètes dans le système solaire ?",
+a:["7","8","9","10"],
+c:1
+},
+
+{
+q:"Qui a peint la Joconde ?",
+a:["Picasso","Van Gogh","Leonardo da Vinci","Monet"],
+c:2
+}
+
+],
+
+hard:[
+
+{
+q:"En quelle année commence la Première Guerre mondiale ?",
+a:["1914","1918","1905","1920"],
+c:0
+},
+
+{
+q:"Quelle est la vitesse de la lumière approximative ?",
+a:["300000 km/s","150000 km/s","100000 km/s","500000 km/s"],
+c:0
+}
+
+]
+
+};
+
+
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+
+// -------------------
+// DEMARRER JEU
+// -------------------
+
+function startGame(level){
+
+document.getElementById("menu").style.display="none";
+document.getElementById("game").style.display="block";
+
+currentQuestions = quiz[level];
+index = 0;
+score = 0;
+
+document.getElementById("score").innerText="Score : 0";
+
+document.getElementById("levelTitle").innerText =
+"Niveau : " + level;
+
+loadQuestion();
+
+}
+
+
+// -------------------
+// QUESTIONS
+// -------------------
+
+function loadQuestion(){
+
+const q = currentQuestions[index];
+
+document.getElementById("question").innerText = q.q;
+
+const answersDiv = document.getElementById("answers");
+
+answersDiv.innerHTML="";
+
+q.a.forEach((ans,i)=>{
+
+const btn = document.createElement("button");
+
+btn.innerText = ans;
+
+btn.onclick = ()=>{
+
+if(i === q.c){
+
+score += 10;
+
+alert("Bonne réponse");
+
+}else{
+
+alert("Mauvaise réponse");
+
+}
+
+document.getElementById("score").innerText =
+"Score : " + score;
+
+index++;
+
+if(index < currentQuestions.length){
+
+loadQuestion();
+
+}else{
+
+alert("Quiz terminé ! Score : " + score);
+
+returnMenu();
+
+}
+
+};
+
+answersDiv.appendChild(btn);
+
+});
+
+}
+
+
+// -------------------
+// RETOUR MENU
+// -------------------
+
+function returnMenu(){
+
+document.getElementById("menu").style.display="block";
+document.getElementById("game").style.display="none";
+
+}
+
+</script>
+
+</body>
+</html>
